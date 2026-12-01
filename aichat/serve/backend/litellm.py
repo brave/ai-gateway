@@ -21,6 +21,7 @@ from aichat.llm.base import OpenAIChatParams
 from aichat.protocol.open_ai_protocol import ErrorCode, Tool
 from aichat.serve.backend.base import Backend
 from aichat.serve.external_service_settings import external_service_settings
+from aichat.serve.litellm_transport import install_shared_async_transport
 from aichat.serve.server_settings import server_settings
 from aichat.serve.services.bedrock import (
     add_cache_control_to_tools,
@@ -116,6 +117,11 @@ def _extend_litellm_httpx_client_ttl() -> None:
 
 
 _extend_litellm_httpx_client_ttl()
+
+# With the TTL raised above, litellm's per-provider httpx pool would live for the
+# whole pod and pin kube-proxy load-balanced backends (per-pod vLLM skew). Install
+# a bounded shared transport so bursts open new TCP connections and re-balance.
+install_shared_async_transport()
 
 _global_router = None
 _bedrock_mantle_openai_responses_lock = asyncio.Lock()

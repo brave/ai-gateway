@@ -18,6 +18,11 @@ class ServerSettings(BaseSettings):
     # Overrides litellm's hardcoded 1-hour httpx-client cache TTL (see litellm.py). 3 days.
     litellm_httpx_client_ttl_seconds: int = 60 * 60 * 24 * 3
 
+    # Bounded connection pool for the shared litellm transport (see litellm_transport.py).
+    # max_connections is also the per-pod cap on concurrent upstream LLM calls.
+    litellm_shared_max_connections: int = 256
+    litellm_shared_max_keepalive_connections: int = 64
+
     # Minimum output token budget passed to the model. Prevents max_tokens from being
     # capped to near-zero when the conversation is long, which would cause models to
     # truncate tool call arguments mid-JSON. When available headroom is less than this
