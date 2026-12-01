@@ -7,8 +7,13 @@ from collections.abc import Iterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+import httpx
 import litellm
 from litellm import Router, token_counter
+from litellm.llms.custom_httpx.http_handler import (
+    AsyncHTTPHandler,
+    get_ssl_configuration,
+)
 from litellm.router import RetryPolicy
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.chat.chat_completion_chunk import (
@@ -115,7 +120,33 @@ def _extend_litellm_httpx_client_ttl() -> None:
     )
 
 
+def _install_bounded_httpx_client() -> None:
+    """Bound litellm's shared OpenAI-path httpx pool.
+
+    With the client TTL raised past pod lifetime, the unbounded pool pins SSE streams to
+    whichever vLLM pods kube-proxy picked at connect time, skewing load per pod. A bounded
+    shared client forces new TCP connections under burst so k8s rebalances.
+    """
+    if AsyncHTTPHandler._should_use_aiohttp_transport():
+        return
+
+    litellm.aclient_session = httpx.AsyncClient(
+        verify=get_ssl_configuration(),
+        transport=AsyncHTTPHandler._create_httpx_transport(),
+        follow_redirects=True,
+        limits=httpx.Limits(
+            max_connections=server_settings.litellm_shared_max_connections,
+            max_keepalive_connections=server_settings.litellm_shared_max_keepalive_connections,
+        ),
+    )
+    logger.info(
+        "Installed bounded litellm httpx client (max_connections=%s)",
+        server_settings.litellm_shared_max_connections,
+    )
+
+
 _extend_litellm_httpx_client_ttl()
+_install_bounded_httpx_client()
 
 _global_router = None
 _bedrock_mantle_openai_responses_lock = asyncio.Lock()
