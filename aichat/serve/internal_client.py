@@ -150,24 +150,24 @@ async def rate_limit_check(
     force_error_rate_limit: bool,
     is_premium_request: bool = False,
     waf_signals: dict[str, str] | None = None,
-    context: str | None = None,
 ) -> dict[str, Any] | None:
-    payload: dict[str, Any] = {
-        "model": model,
-        "hashed_ip_current": hashed_ip_current,
-        "hashed_ip_previous": hashed_ip_previous,
-        "is_premium_host": is_premium_host,
-        "is_content_agent_request": is_content_agent_request,
-        "is_free_model": is_free_model,
-        "maximum_requests": maximum_requests,
-        "interval_in_seconds": interval_in_seconds,
-        "force_error_rate_limit": force_error_rate_limit,
-        "is_premium_request": is_premium_request,
-        "waf_signals": waf_signals or {},
-    }
-    if context:
-        payload["context"] = context
-    return await _post(client, "/1/rate_limit", payload)
+    return await _post(
+        client,
+        "/1/rate_limit",
+        {
+            "model": model,
+            "hashed_ip_current": hashed_ip_current,
+            "hashed_ip_previous": hashed_ip_previous,
+            "is_premium_host": is_premium_host,
+            "is_content_agent_request": is_content_agent_request,
+            "is_free_model": is_free_model,
+            "maximum_requests": maximum_requests,
+            "interval_in_seconds": interval_in_seconds,
+            "force_error_rate_limit": force_error_rate_limit,
+            "is_premium_request": is_premium_request,
+            "waf_signals": waf_signals or {},
+        },
+    )
 
 
 async def rate_limit_content_agent(
