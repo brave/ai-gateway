@@ -36,17 +36,20 @@ async def auth_verify(
     model: str | None = None,
     context: str | None = None,
 ) -> dict[str, Any] | None:
-    payload: dict[str, Any] = {
-        "authorization": authorization,
-        "digest": digest,
-        "body_sha256_b64": body_sha256_b64,
-        "x_forwarded_host": x_forwarded_host,
-        "x_brave_key": x_brave_key,
-        "model": model,
-    }
-    if context:
-        payload["context"] = context
-    return await _post(client, "/1/auth", payload, idempotent=True)
+    return await _post(
+        client,
+        "/1/auth",
+        {
+            "authorization": authorization,
+            "digest": digest,
+            "body_sha256_b64": body_sha256_b64,
+            "x_forwarded_host": x_forwarded_host,
+            "x_brave_key": x_brave_key,
+            "model": model,
+            "context": context,
+        },
+        idempotent=True,
+    )
 
 
 async def sku_verify(
