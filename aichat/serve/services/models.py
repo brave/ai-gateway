@@ -53,6 +53,7 @@ class ModelConfig:
         False  # If True, map message role "tool" -> "assistant"
     )
     fallback_models: list[str] = field(default_factory=list)
+    shadow_model: str | None = None
     deep_research_support: bool = False
     content_agent_support: bool = False
     e2ee_support: bool = False
@@ -140,6 +141,7 @@ def get_model_config(model_id: str) -> ModelConfig | None:
         training_cutoff=model_cfg.get("training_cutoff"),
         reasoning_effort=model_cfg.get("reasoning_effort"),
         fallback_models=list(model_cfg.get("fallback_models", []) or []),
+        shadow_model=model_cfg.get("shadow_model"),
         e2ee_support=model_cfg.get("e2ee_support", False),
         truncation_continuation=bool(model_cfg.get("truncation_continuation")),
         token_amount_tier=model_cfg.get("token_amount_tier", "free"),
