@@ -6,14 +6,14 @@ import re
 
 import boto3
 import httpx
-import redis.asyncio as aioredis
 import yaml
 from botocore.exceptions import ClientError
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from glide import ExpirySet, ExpiryType
 from pydantic import BaseModel, Field
 
-from aichat.serve.dependencies import get_pool
+from aichat.serve.dependencies import get_redis_client
 from aichat.serve.external_service_settings import external_service_settings
 from aichat.serve.services.model_settings import model_settings
 
@@ -420,7 +420,7 @@ async def verify_and_get_ohttp_config(model_name: str) -> OHTTPConfig | None:
     Verifies the NEAR TEE attestation for a model and returns the OHTTP config
     on success, or None on failure. Results are cached in Redis (1h TTL).
     """
-    redis_client = aioredis.Redis(connection_pool=get_pool())
+    redis_client = get_redis_client()
     cache_key = NEAR_ATTEST_RESULT_CACHE_KEY.format(model_name=model_name)
 
     cached = await redis_client.get(cache_key)
@@ -439,7 +439,9 @@ async def verify_and_get_ohttp_config(model_name: str) -> OHTTPConfig | None:
         return None
 
     await redis_client.set(
-        cache_key, config.model_dump_json(), ex=NEAR_ATTEST_RESULT_TTL_SECONDS
+        cache_key,
+        config.model_dump_json(),
+        expiry=ExpirySet(ExpiryType.SEC, NEAR_ATTEST_RESULT_TTL_SECONDS),
     )
 
     return config
