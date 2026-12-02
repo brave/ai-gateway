@@ -41,6 +41,7 @@ docker run $RUN_MODE_FLAGS --rm \
   -e AWS_DEFAULT_REGION="us-west-2" \
   -e AWS_REGION="us-west-2" \
   -e REDIS_HOST="$REDIS_HOST" \
+  -e REDIS_PORT="${REDIS_PORT:-6379}" \
   -e NEAR_API_KEY="$NEAR_API_KEY" \
   -e MODELS="${MODELS}" \
   -e MODEL_TRIAGING="${MODEL_TRIAGING}" \
