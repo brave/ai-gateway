@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 pytest.importorskip("pydantic_settings")
-pytest.importorskip("redis")
+pytest.importorskip("glide")
 pytest.importorskip("boto3")
 pytest.importorskip("botocore")
 pytest.importorskip("httpx")
@@ -284,7 +284,7 @@ class _FakeRedis:
     async def get(self, key):
         return self.store.get(key)
 
-    async def set(self, key, value, ex=None):
+    async def set(self, key, value, expiry=None):
         self.store[key] = value
 
 
@@ -296,8 +296,7 @@ async def test_ohttp_config_requires_every_backend_to_verify(
     monkeypatch, verdicts, served
 ):
     redis = _FakeRedis()
-    monkeypatch.setattr(near, "get_pool", lambda: None)
-    monkeypatch.setattr(near.aioredis, "Redis", lambda **k: redis)
+    monkeypatch.setattr(near, "get_redis_client", lambda: redis)
     backends = [_details([f"key{i}"]) for i in range(len(verdicts))]
 
     async def fetch(model_name):

@@ -461,6 +461,17 @@ def _build_router_entry(
             if field in model_config:
                 litellm_params[field] = model_config[field]
 
+        shadow_model = model_config.get("shadow_model")
+        if shadow_model and shadow_model in model_settings.models:
+            litellm_params["silent_model"] = shadow_model
+        elif shadow_model:
+            logger.error(
+                "Model %r configures shadow_model %r which is not a configured "
+                "model; shadow mirroring disabled for it.",
+                model_id,
+                shadow_model,
+            )
+
         litellm_params.update(get_bedrock_guardrail_params(litellm_model))
 
         if (
