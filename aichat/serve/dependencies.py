@@ -1,22 +1,34 @@
-import redis.asyncio as aioredis
+from glide import GlideClient, GlideClientConfiguration, NodeAddress, ServerCredentials
 
 from aichat.serve.redis_settings import redis_settings
 
-_pool = None
+_client: GlideClient | None = None
 
 
-def get_pool():
-    global _pool
-    if _pool is None and redis_settings.redis_host:
-        _pool = aioredis.ConnectionPool(
-            host=redis_settings.redis_host, password=redis_settings.redis_password
+async def open_redis_client() -> None:
+    global _client
+    if _client is not None or not redis_settings.redis_host:
+        return
+    credentials = None
+    if redis_settings.redis_password:
+        credentials = ServerCredentials(password=redis_settings.redis_password)
+    _client = await GlideClient.create(
+        GlideClientConfiguration(
+            [NodeAddress(redis_settings.redis_host, redis_settings.redis_port)],
+            credentials=credentials,
+            lazy_connect=True,
         )
-    return _pool
+    )
 
 
-def discard_pool():
-    """Discard the cached pool without awaiting disconnect. The old pool's
-    connections will be cleaned up by the garbage collector.  Used in tests
-    to avoid reusing connections that were created on a now-closed event loop."""
-    global _pool
-    _pool = None
+def get_redis_client() -> GlideClient:
+    if _client is None:
+        raise RuntimeError("Redis client is not initialized")
+    return _client
+
+
+async def close_redis_client() -> None:
+    global _client
+    if _client is not None:
+        await _client.close()
+        _client = None

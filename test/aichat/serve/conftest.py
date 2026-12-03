@@ -1,7 +1,5 @@
 import pytest
 
-from aichat.serve.dependencies import discard_pool
-
 
 @pytest.fixture(autouse=True)
 def _mock_internal_auth(monkeypatch):
@@ -49,12 +47,3 @@ def _mock_internal_auth(monkeypatch):
             return _payload
 
         monkeypatch.setattr(f"aichat.serve.internal_client.{name}", _stub)
-
-
-@pytest.fixture(autouse=True)
-def _reset_redis_pool():
-    """Discard the async Redis connection pool after each test so that
-    connections created on one event loop are not reused on a different one
-    (e.g. between successive ``TestClient`` invocations)."""
-    yield
-    discard_pool()
