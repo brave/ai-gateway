@@ -12,6 +12,7 @@ from aichat.serve import internal_client
 from aichat.serve.external_service_settings import external_service_settings
 from aichat.serve.internal_settings import internal_settings
 from aichat.serve.server_settings import server_settings
+from aichat.serve.utils import get_request_context
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,7 @@ async def _request_auth_verdict(
         x_forwarded_host=x_forwarded_host,
         x_brave_key=x_brave_key,
         model=model if isinstance(model, str) else None,
+        context=get_request_context(raw_request.headers),
     )
 
 

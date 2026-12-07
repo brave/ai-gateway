@@ -43,6 +43,7 @@ from aichat.serve.constants import PRODUCTION
 from aichat.serve.conversation_api import (
     router as conversation_router,
 )
+from aichat.serve.dependencies import close_redis_client, open_redis_client
 from aichat.serve.embeddings_api import v1_router as embeddings_router_v1
 from aichat.serve.http_client_metrics import InstrumentedHTTPTransport
 from aichat.serve.image_generation_api import v1_router as image_generation_router_v1
@@ -111,6 +112,7 @@ async def lifespan(app: FastAPI):
     limits = httpx.Limits(max_connections=300, max_keepalive_connections=60)
     transport = InstrumentedHTTPTransport(limits=limits)
     mcp_warmed = None
+    await open_redis_client()
     async with httpx.AsyncClient(transport=transport) as client:
         app.state.ready = True
         mcp_warmed = await warmup_shared_mcp_client()
@@ -124,6 +126,7 @@ async def lifespan(app: FastAPI):
             )
             await shutdown_shared_mcp_client(mcp_warmed)
             await shutdown_media_client()
+            await close_redis_client()
 
     if trim_task:
         trim_task.cancel()

@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 pytest.importorskip("pydantic_settings")
-pytest.importorskip("redis")
+pytest.importorskip("glide")
 pytest.importorskip("httpx")
 
 import httpx

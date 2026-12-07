@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.serialization import (
     Encoding,
     PublicFormat,
 )
+from glide import ExpirySet, ExpiryType
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from aichat.serve.services import near as near_mod
@@ -38,16 +39,16 @@ def ctx():
 
 
 class FakeRedis:
-    def __init__(self, connection_pool=None):
+    def __init__(self):
         self.store = {}
         self.expiries = {}
 
     async def get(self, key):
         return self.store.get(key)
 
-    async def set(self, key, value, ex=None):
+    async def set(self, key, value, expiry=None):
         self.store[key] = value
-        self.expiries[key] = ex
+        self.expiries[key] = expiry
 
 
 class FakeS3:
@@ -84,8 +85,7 @@ def near_harness(ctx, monkeypatch):
     ctx["redis"] = FakeRedis()
     ctx["s3_head_behavior"] = "exists"
     monkeypatch.setattr(near_mod.boto3, "client", lambda *a, **k: FakeS3(ctx))
-    monkeypatch.setattr(near_mod.aioredis, "Redis", lambda *a, **k: ctx["redis"])
-    monkeypatch.setattr(near_mod, "get_pool", lambda: object())
+    monkeypatch.setattr(near_mod, "get_redis_client", lambda: ctx["redis"])
     monkeypatch.setattr(
         near_mod.external_service_settings, "verify_near_compose_sequence", True
     )
@@ -535,7 +535,9 @@ def fresh_config_assert(ctx):
     )
     assert ctx["redis"].store[key] == result.model_dump_json()
     # The cache entry must carry its TTL, not persist forever.
-    assert ctx["redis"].expiries[key] == near_mod.NEAR_ATTEST_RESULT_TTL_SECONDS
+    assert ctx["redis"].expiries[key] == ExpirySet(
+        ExpiryType.SEC, near_mod.NEAR_ATTEST_RESULT_TTL_SECONDS
+    )
 
 
 @then("no ohttp config is returned")

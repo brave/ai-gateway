@@ -34,6 +34,7 @@ async def auth_verify(
     x_forwarded_host: str | None,
     x_brave_key: str | None,
     model: str | None = None,
+    context: str | None = None,
 ) -> dict[str, Any] | None:
     return await _post(
         client,
@@ -45,6 +46,7 @@ async def auth_verify(
             "x_forwarded_host": x_forwarded_host,
             "x_brave_key": x_brave_key,
             "model": model,
+            "context": context,
         },
         idempotent=True,
     )
