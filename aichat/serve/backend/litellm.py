@@ -34,7 +34,6 @@ from aichat.serve.services.bedrock import (
     format_tools_for_bedrock,
     get_bedrock_guardrail_params,
     get_cache_control_injection_points,
-    install_guarded_text_cache_control_patch,
     map_tool_role_to_assistant,
     split_assistant_content_with_tool_calls,
 )
@@ -252,7 +251,6 @@ def get_global_router() -> Router:
 
     if _global_router is None:
         logger.info("Initializing global LiteLLM Router...")
-        install_guarded_text_cache_control_patch()
 
         model_list = []
         fallbacks_dict = {}
