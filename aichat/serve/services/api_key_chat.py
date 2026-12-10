@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import math
 from collections.abc import AsyncIterator
 from contextlib import aclosing
 from dataclasses import replace
@@ -32,11 +33,15 @@ logger = logging.getLogger(__name__)
 
 
 def openai_error_response(
-    status_code: int, message: str, error_type: str
+    status_code: int,
+    message: str,
+    error_type: str,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
         content={"error": {"message": message, "type": error_type, "code": error_type}},
+        headers=headers,
     )
 
 
@@ -46,14 +51,32 @@ _DENY_RESPONSES = {
     "unavailable": (503, "Service unavailable.", "service_unavailable"),
     "model_not_allowed": (400, "The model does not exist.", "model_not_found"),
     "model_not_priced": (400, "The model does not exist.", "model_not_found"),
+    "rate_limited": (429, "Rate limit exceeded.", "rate_limit_exceeded"),
 }
 
 
-def deny_response(reason: str | None) -> JSONResponse:
+def rate_limit_headers(verdict: dict) -> dict[str, str]:
+    headers = {}
+    if verdict.get("rate_limit_limit") is not None:
+        headers["x-ratelimit-limit-requests"] = str(verdict["rate_limit_limit"])
+    if verdict.get("rate_limit_remaining") is not None:
+        headers["x-ratelimit-remaining-requests"] = str(verdict["rate_limit_remaining"])
+    if verdict.get("rate_limit_reset_ms") is not None:
+        headers["x-ratelimit-reset-requests"] = f"{verdict['rate_limit_reset_ms']}ms"
+    if verdict.get("retry_after_ms") is not None:
+        headers["retry-after-ms"] = str(verdict["retry_after_ms"])
+        headers["retry-after"] = str(
+            max(1, math.ceil(verdict["retry_after_ms"] / 1000))
+        )
+    return headers
+
+
+def deny_response(reason: str | None, verdict: dict | None = None) -> JSONResponse:
     status, message, error_type = _DENY_RESPONSES.get(
         reason, (401, "Invalid API key.", "invalid_api_key")
     )
-    return openai_error_response(status, message, error_type)
+    headers = rate_limit_headers(verdict) if verdict and status == 429 else None
+    return openai_error_response(status, message, error_type, headers)
 
 
 def _tool_definition_tokens(tools: list | None) -> int:

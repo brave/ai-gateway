@@ -99,7 +99,7 @@ async def authorize_api_key(
             None,
         )
     if not verdict.get("allowed", False):
-        return deny_response(verdict.get("reason")), None
+        return deny_response(verdict.get("reason"), verdict), None
     return None, verdict.get("model")
 
 
