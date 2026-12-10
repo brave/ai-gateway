@@ -227,6 +227,7 @@ def _(ctx):
         "x_forwarded_host": None,
         "x_brave_key": None,
         "model": "m",
+        "context": None,
     }
 
 

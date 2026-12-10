@@ -34,7 +34,6 @@ from aichat.serve.services.bedrock import (
     format_tools_for_bedrock,
     get_bedrock_guardrail_params,
     get_cache_control_injection_points,
-    install_guarded_text_cache_control_patch,
     map_tool_role_to_assistant,
     split_assistant_content_with_tool_calls,
 )
@@ -252,7 +251,6 @@ def get_global_router() -> Router:
 
     if _global_router is None:
         logger.info("Initializing global LiteLLM Router...")
-        install_guarded_text_cache_control_patch()
 
         model_list = []
         fallbacks_dict = {}
@@ -460,6 +458,17 @@ def _build_router_entry(
         for field in passthrough_fields:
             if field in model_config:
                 litellm_params[field] = model_config[field]
+
+        shadow_model = model_config.get("shadow_model")
+        if shadow_model and shadow_model in model_settings.models:
+            litellm_params["silent_model"] = shadow_model
+        elif shadow_model:
+            logger.error(
+                "Model %r configures shadow_model %r which is not a configured "
+                "model; shadow mirroring disabled for it.",
+                model_id,
+                shadow_model,
+            )
 
         litellm_params.update(get_bedrock_guardrail_params(litellm_model))
 

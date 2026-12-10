@@ -14,6 +14,7 @@ from fastapi.responses import StreamingResponse
 from aichat.llm.llm_settings import llm_settings
 from aichat.protocol.anthropic_api_protocol import CompletionStreamResponse
 from aichat.serve.conversation_settings import conversation_settings
+from aichat.serve.rate_limiting_settings import rate_limiting_settings
 from aichat.serve.services.model_settings import model_settings
 
 SYSTEM_ROLE = "system"
@@ -217,6 +218,20 @@ def extract_waf_signals(headers: Any) -> dict[str, str]:
         if len(signals) >= _WAF_SIGNAL_MAX_ENTRIES:
             break
     return signals
+
+
+_REQUEST_CONTEXT_MAX_LENGTH = 16
+
+
+def get_request_context(headers: Any) -> str | None:
+    header = rate_limiting_settings.rate_limit_context_header
+    if not header:
+        return None
+    value = headers.get(header)
+    if not isinstance(value, str):
+        return None
+    value = value.strip()[:_REQUEST_CONTEXT_MAX_LENGTH]
+    return value or None
 
 
 def get_rate_limiting_key(model: str, rate_key: str, interval_in_seconds: int):
