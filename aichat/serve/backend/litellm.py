@@ -820,6 +820,12 @@ async def yield_error_response(error_response: dict, model: str | None = None):
 def extract_message_from_bad_request_error(error: litellm.BadRequestError) -> str:
     error_str = str(error)
 
+    if "BedrockException" in error_str:
+        if "length limit exceeded" in error_str:
+            return "Your request is too large."
+        logger.warning(f"Bedrock bad request: {error_str[:400]}")
+        return "The request could not be processed. Please try again."
+
     json_match = re.search(r'\{[^}]*"message"\s*:\s*"([^"]*)"', error_str)
     if json_match:
         message = json_match.group(1)
@@ -832,11 +838,6 @@ def extract_message_from_bad_request_error(error: litellm.BadRequestError) -> st
         if "Unknown part type" in msg:
             return "This model does not support the file(s) attached in the conversation. Please try a different model."
         return msg
-
-    if "BedrockException" in error_str:
-        if "length limit exceeded" in error_str:
-            return "Your request is too large."
-        return error_str.split("BedrockException")[1]
 
     return error_str
 
