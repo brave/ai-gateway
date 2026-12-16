@@ -1203,14 +1203,14 @@ files = [
 
 [[package]]
 name = "filelock"
-version = "4.6.1"
+version = "4.4.2"
 description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "filelock-4.6.1-py3-none-any.whl", hash = "sha256:0f1ee9110f1af1516e3261b747b6b0e37329f441130399837c305e1d1344a091"},
-    {file = "filelock-4.6.1.tar.gz", hash = "sha256:b72b07931ad7e6033dd8c056d539727a97ada691de0b78cdc4c6cdc917fcc5c0"},
+    {file = "filelock-4.4.2-py3-none-any.whl", hash = "sha256:6387bd4d45630542a034e393a66e014c9b65a31c5f384b8bdbe383084d9ff55d"},
+    {file = "filelock-4.4.2.tar.gz", hash = "sha256:e7b6e583ddc6ed5c6989122d4d01ce7b3f7a7fbcf1399397cb6a35b0bec849ce"},
 ]
 
 [[package]]
@@ -4533,4 +4533,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "5182353c2a39f6c6d403f2b1f8a69a0c8fc47c684b9d01089bf9fb036f45a52b"
+content-hash = "abcd4cc4f972ebfbf3e3babc1bad795bee8f70f53f24d52ad5e50d5033fba3d0"
