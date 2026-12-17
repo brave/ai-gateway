@@ -1203,14 +1203,14 @@ files = [
 
 [[package]]
 name = "filelock"
-version = "3.20.3"
+version = "4.4.2"
 description = "A platform independent file lock."
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "filelock-3.20.3-py3-none-any.whl", hash = "sha256:4b0dda527ee31078689fc205ec4f1c1bf7d56cf88b6dc9426c4f230e46c2dce1"},
-    {file = "filelock-3.20.3.tar.gz", hash = "sha256:18c57ee915c7ec61cff0ecf7f0f869936c7c30191bb0cf406f1341778d0834e1"},
+    {file = "filelock-4.4.2-py3-none-any.whl", hash = "sha256:6387bd4d45630542a034e393a66e014c9b65a31c5f384b8bdbe383084d9ff55d"},
+    {file = "filelock-4.4.2.tar.gz", hash = "sha256:e7b6e583ddc6ed5c6989122d4d01ce7b3f7a7fbcf1399397cb6a35b0bec849ce"},
 ]
 
 [[package]]
@@ -1924,15 +1924,15 @@ jsonschema = ">=4.0.0,<5.0"
 openai = ">=2.20.0,<4.0.0"
 packaging = ">=24.0"
 pydantic = [
-    {version = ">=2.11.0,<3.0.0", markers = "python_full_version < \"3.14\""},
     {version = ">=2.12.0,<3.0.0", markers = "python_full_version == \"3.14.*\""},
+    {version = ">=2.11.0,<3.0.0", markers = "python_full_version < \"3.14\""},
 ]
 pydantic-settings = ">=2.14.1,<3.0"
 python-dotenv = ">=1.0.0,<2.0"
 pyyaml = ">=6.0.3,<7.0"
 tiktoken = [
-    {version = ">=0.8.0,<1.0", markers = "python_full_version < \"3.14\""},
     {version = ">=0.12.0,<1.0", markers = "python_full_version == \"3.14.*\""},
+    {version = ">=0.8.0,<1.0", markers = "python_full_version < \"3.14\""},
 ]
 tokenizers = ">=0.21.0,<1.0"
 typing-extensions = ">=4.13.0,<5.0"
@@ -2123,8 +2123,8 @@ files = [
 
 [package.dependencies]
 anyio = [
-    {version = ">=4.9", markers = "python_version < \"3.14\""},
     {version = ">=4.10", markers = "python_version >= \"3.14\""},
+    {version = ">=4.9", markers = "python_version < \"3.14\""},
 ]
 httpx2 = ">=2.10.0"
 jsonschema = ">=4.20.0"
@@ -2136,8 +2136,8 @@ python-multipart = ">=0.0.9"
 pywin32 = {version = ">=311", markers = "sys_platform == \"win32\""}
 sse-starlette = ">=3.0.0"
 starlette = [
-    {version = ">=0.27", markers = "python_version < \"3.14\""},
     {version = ">=0.48.0", markers = "python_version >= \"3.14\""},
+    {version = ">=0.27", markers = "python_version < \"3.14\""},
 ]
 typing-extensions = ">=4.13.0"
 typing-inspection = ">=0.4.1"
@@ -4533,4 +4533,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "5182353c2a39f6c6d403f2b1f8a69a0c8fc47c684b9d01089bf9fb036f45a52b"
+content-hash = "abcd4cc4f972ebfbf3e3babc1bad795bee8f70f53f24d52ad5e50d5033fba3d0"
