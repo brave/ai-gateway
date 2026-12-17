@@ -678,7 +678,14 @@ async def prepare_tools_for_request(
         except (json.JSONDecodeError, KeyError, ValueError):
             logger.exception("Failed to parse MCP tools response")
 
-    tools = client_tools + mcp_tools
+    tools = []
+    seen_names: set[str] = set()
+    for tool in client_tools + mcp_tools:
+        if tool.function.name in seen_names:
+            logger.warning(f"Dropping duplicate tool: {tool.function.name}")
+            continue
+        seen_names.add(tool.function.name)
+        tools.append(tool)
     tool_names = [tool.function.name for tool in tools]
     logger.info(f"Total tools being sent to model: {tool_names}")
 
