@@ -1013,6 +1013,14 @@ async def process_streaming_response(
                 empty_reason = "no_chunks"
             elif tool_accumulator.tool_calls:
                 empty_reason = "incomplete_tool_call"
+                logger.warning(
+                    "Incomplete tool call empty stream: model=%s tools=%s",
+                    request.model,
+                    [
+                        tool_call.function_name
+                        for tool_call in tool_accumulator.tool_calls.values()
+                    ],
+                )
             elif last_finish_reason:
                 empty_reason = last_finish_reason
             else:
