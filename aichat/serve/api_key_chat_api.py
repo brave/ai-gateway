@@ -10,6 +10,7 @@ from starlette.types import Scope
 from aichat.serve import internal_client
 from aichat.serve.common_api import extract_bearer_token
 from aichat.serve.internal_settings import internal_settings
+from aichat.serve.models_api import get_browser_models
 from aichat.serve.server_settings import server_settings
 from aichat.serve.services.api_key_chat import (
     deny_response,
@@ -18,6 +19,9 @@ from aichat.serve.services.api_key_chat import (
 )
 
 CHAT_COMPLETIONS_PATH = "/v1/chat/completions"
+MODELS_PATH = "/v1/models"
+API_KEY_HOST_PATHS = frozenset({CHAT_COMPLETIONS_PATH, MODELS_PATH})
+BRAVEBOT_PRODUCT = "bravebot"
 
 
 class ApiKeyChatSettings(BaseSettings):
@@ -64,7 +68,7 @@ def check_api_key_host(request: Request) -> JSONResponse | None:
         return None
     if is_api_key_host(request.headers):
         path = request.url.path
-        if path.startswith("/v1/") and path != CHAT_COMPLETIONS_PATH:
+        if path.startswith("/v1/") and path not in API_KEY_HOST_PATHS:
             return openai_error_response(
                 403, "This endpoint is not available.", "permission_denied"
             )
@@ -124,3 +128,8 @@ async def chat_completions(request: Request):
     if error is not None:
         return error
     return await handle_chat_completions(request, api_key, model)
+
+
+@v1_router.get("/models")
+async def list_bravebot_models():
+    return get_browser_models("en", BRAVEBOT_PRODUCT)

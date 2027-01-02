@@ -202,8 +202,8 @@ async def api_key_host_gate(request, call_next):
 
 
 app.include_router(conversation_router, prefix="/v1")
-app.include_router(models_router_v1, prefix="/v1")
 app.include_router(api_key_chat_api.v1_router, prefix="/v1")
+app.include_router(models_router_v1, prefix="/v1")
 app.include_router(open_ai_router_v1, prefix="/v1")
 app.include_router(image_generation_router_v1, prefix="/v1")
 app.include_router(tts_router_v1, prefix="/v1")
